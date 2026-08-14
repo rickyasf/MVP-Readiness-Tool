@@ -1,11 +1,10 @@
 "use client";
 
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { OMAR, SARAH, SAMPLE_PROFILES } from "@/lib/sampleProfiles";
+import { SAMPLE_PROFILES } from "@/lib/sampleProfiles";
 import type { UserProfile } from "@/lib/types";
 
 const STORAGE_KEY = "homeownership-readiness-profile";
-// Property inventory is illustrative sample data, not live listings.
 
 interface ProfileContextValue {
   profile: UserProfile | null;
@@ -44,7 +43,7 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
         window.sessionStorage.removeItem(STORAGE_KEY);
       },
       loadProfile: (name) => {
-        const nextProfile = name === "Sarah" ? SARAH : OMAR;
+        const nextProfile = SAMPLE_PROFILES[name];
         setProfileState(nextProfile);
         window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(nextProfile));
       },

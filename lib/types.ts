@@ -38,6 +38,14 @@ export interface ReadinessResult {
   cashGap: number;
   recommendedMonthlySavings: number;
   estimatedReadinessMonths: number;
+  downPayment: number;
+  feeBuffer: number;
+  loanAmount: number;
+  projectedEMI: number;
+  projectedDBR: number;
+  calculatedSavingsCapacity: number;
+  ltvCap: number;
+  dbrCap: number;
 }
 
 export interface Property {
