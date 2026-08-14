@@ -1,6 +1,13 @@
 "use client";
 
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react";
 import { SAMPLE_PROFILES } from "@/lib/sampleProfiles";
 import type { UserProfile } from "@/lib/types";
 
@@ -8,12 +15,15 @@ const STORAGE_KEY = "homeownership-readiness-profile";
 
 interface ProfileContextValue {
   profile: UserProfile | null;
+  hydrated: boolean;
   setProfile: (profile: UserProfile) => void;
   clearProfile: () => void;
   loadProfile: (name: keyof typeof SAMPLE_PROFILES) => void;
 }
 
-const ProfileContext = createContext<ProfileContextValue | undefined>(undefined);
+const ProfileContext = createContext<ProfileContextValue | undefined>(
+  undefined,
+);
 
 export function ProfileProvider({ children }: { children: ReactNode }) {
   const [profile, setProfileState] = useState<UserProfile | null>(null);
@@ -34,6 +44,7 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
   const value = useMemo<ProfileContextValue>(
     () => ({
       profile: hydrated ? profile : null,
+      hydrated,
       setProfile: (nextProfile) => {
         setProfileState(nextProfile);
         window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(nextProfile));
@@ -51,11 +62,14 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
     [hydrated, profile],
   );
 
-  return <ProfileContext.Provider value={value}>{children}</ProfileContext.Provider>;
+  return (
+    <ProfileContext.Provider value={value}>{children}</ProfileContext.Provider>
+  );
 }
 
 export function useProfile() {
   const context = useContext(ProfileContext);
-  if (!context) throw new Error("useProfile must be used within ProfileProvider");
+  if (!context)
+    throw new Error("useProfile must be used within ProfileProvider");
   return context;
 }
