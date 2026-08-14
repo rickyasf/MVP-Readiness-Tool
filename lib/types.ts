@@ -48,6 +48,38 @@ export interface ReadinessResult {
   dbrCap: number;
 }
 
+export interface RentVsBuyPoint {
+  month: number;
+  rentPaid: number;
+  ownerOutflow: number;
+  equity: number;
+  propertyValue: number;
+  renterNet: number;
+  ownerNet: number;
+}
+
+export interface HorizonComparison {
+  years: number;
+  rentPaid: number;
+  ownerPaid: number;
+  equity: number;
+  renterNet: number;
+  ownerNet: number;
+  netAdvantage: number;
+}
+
+export interface RentVsBuyResult {
+  points: RentVsBuyPoint[];
+  horizons: HorizonComparison[];
+  monthlyPaymentAmount: number;
+  monthlyOwnershipCost: number;
+  monthlyRent: number;
+  monthlyDifference: number;
+  crossoverMonth: number | null;
+  rentAvoidedOverTerm: number;
+  equityAtTenYears: number;
+}
+
 export interface Property {
   id: string;
   name: string;

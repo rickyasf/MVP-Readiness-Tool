@@ -3,8 +3,14 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { NextLink, PageFrame, PlatformShell } from "@/components/platform";
 import { useProfile } from "@/lib/profile-context";
-import type { CreditHistory, Employment, Residency, UserProfile } from "@/lib/types";
+import type {
+  CreditHistory,
+  Employment,
+  Residency,
+  UserProfile,
+} from "@/lib/types";
 
 type FormState = {
   monthlyIncome: string;
@@ -43,7 +49,11 @@ const initialForm: FormState = {
   preferredPropertyType: "Studio",
 };
 
-const creditOptions: Array<{ value: CreditHistory; label: string; detail: string }> = [
+const creditOptions: Array<{
+  value: CreditHistory;
+  label: string;
+  detail: string;
+}> = [
   {
     value: "Established",
     label: "I have UAE credit history",
@@ -83,15 +93,22 @@ export default function AssessPage() {
   const [error, setError] = useState("");
 
   const savingsPercentage = parseAmount(form.savingsCapacity);
-  const savingsAmount = parseAmount(form.monthlyIncome) * (savingsPercentage / 100);
+  const savingsAmount =
+    parseAmount(form.monthlyIncome) * (savingsPercentage / 100);
 
-  function updateField<K extends keyof FormState>(field: K, value: FormState[K]) {
+  function updateField<K extends keyof FormState>(
+    field: K,
+    value: FormState[K],
+  ) {
     setForm((current) => ({ ...current, [field]: value }));
     setError("");
   }
 
   function validateCurrentStep() {
-    if (step === 1 && (!hasAmount(form.monthlyIncome) || parseAmount(form.monthlyIncome) <= 0)) {
+    if (
+      step === 1 &&
+      (!hasAmount(form.monthlyIncome) || parseAmount(form.monthlyIncome) <= 0)
+    ) {
       setError("Add your monthly income to continue.");
       return false;
     }
@@ -102,7 +119,9 @@ export default function AssessPage() {
         !hasAmount(form.currentSavings) ||
         !hasAmount(form.savingsCapacity))
     ) {
-      setError("Complete your rent, debt, savings and savings capacity to continue.");
+      setError(
+        "Complete your rent, debt, savings and savings capacity to continue.",
+      );
       return false;
     }
     if (
@@ -148,208 +167,391 @@ export default function AssessPage() {
   }
 
   return (
-    <main className="mx-auto min-h-screen w-full max-w-3xl px-6 py-10 sm:px-10 sm:py-14">
-      <Link href="/" className="text-sm text-ink/60 transition hover:text-brass">
-        ← Home
-      </Link>
-      <div className="mt-12 flex items-center gap-2" aria-label={`Step ${step} of 3`}>
-        {[1, 2, 3].map((dot) => (
-          <span
-            key={dot}
-            className={`h-2.5 w-2.5 rounded-full ${
-              dot <= step ? "bg-brass" : "bg-stone"
-            }`}
-          />
-        ))}
-      </div>
-      <div className="mt-8">
-        <p className="text-sm font-medium text-brass">A few details about you</p>
-        <h1 className="mt-3 font-display text-4xl text-ink sm:text-5xl">
-          {step === 1 && "About you"}
-          {step === 2 && "Where you are now"}
-          {step === 3 && "Your goal"}
-        </h1>
-        <p className="mt-4 text-ink/65">
-          {step === 1 && "Start with the basics so we can understand your position."}
-          {step === 2 && "Tell us what you have today and what you can set aside."}
-          {step === 3 && "Choose the home and timeline you have in mind."}
-        </p>
-      </div>
-
-      <section className="mt-8 rounded-card border border-stone bg-white p-6 shadow-sm sm:p-8">
-        {step === 1 && (
-          <div className="space-y-6">
-            <label className="block text-sm font-medium">
-              Monthly income
-              <span className="mt-1 block font-normal text-ink/60">Your gross income in AED</span>
-              <input
-                type="number"
-                min="0"
-                inputMode="decimal"
-                placeholder="e.g. 30,000"
-                value={form.monthlyIncome}
-                onChange={(event) => updateField("monthlyIncome", event.target.value)}
-                className={fieldClassName()}
-              />
-            </label>
-            <div className="grid gap-6 sm:grid-cols-2">
-              <label className="block text-sm font-medium">
-                Residency
-                <select
-                  value={form.residency}
-                  onChange={(event) => updateField("residency", event.target.value as Residency)}
-                  className={fieldClassName().replace("text-right", "text-left")}
-                >
-                  <option>UAE Resident</option>
-                  <option>UAE National</option>
-                  <option>Non-Resident</option>
-                </select>
-              </label>
-              <label className="block text-sm font-medium">
-                Employment status
-                <select
-                  value={form.employmentStatus}
-                  onChange={(event) => updateField("employmentStatus", event.target.value as Employment)}
-                  className={fieldClassName().replace("text-right", "text-left")}
-                >
-                  <option>Salaried</option>
-                  <option>Self-Employed</option>
-                </select>
-              </label>
-            </div>
-            <fieldset>
-              <legend className="text-sm font-medium">UAE credit history</legend>
-              <div className="mt-3 space-y-3">
-                {creditOptions.map((option) => (
-                  <label
-                    key={option.value}
-                    className="flex cursor-pointer gap-3 rounded-card border border-stone p-4 transition has-[:checked]:border-brass has-[:checked]:bg-paper"
-                  >
-                    <input
-                      type="radio"
-                      name="creditHistory"
-                      value={option.value}
-                      checked={form.creditHistory === option.value}
-                      onChange={() => updateField("creditHistory", option.value)}
-                      className="mt-1 accent-brass"
-                    />
-                    <span>
-                      <span className="block text-sm font-medium">{option.label}</span>
-                      <span className="mt-1 block text-sm text-ink/60">{option.detail}</span>
-                    </span>
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-          </div>
-        )}
-
-        {step === 2 && (
-          <div className="space-y-6">
-            <div className="grid gap-6 sm:grid-cols-2">
-              <label className="block text-sm font-medium">
-                Monthly rent
-                <span className="mt-1 block font-normal text-ink/60">What you pay today in AED</span>
-                <input type="number" min="0" inputMode="decimal" placeholder="e.g. 8,000" value={form.monthlyRent} onChange={(event) => updateField("monthlyRent", event.target.value)} className={fieldClassName()} />
-              </label>
-              <label className="block text-sm font-medium">
-                Existing monthly debt payments
-                <span className="mt-1 block font-normal text-ink/60">All current payments in AED</span>
-                <input type="number" min="0" inputMode="decimal" placeholder="e.g. 2,000" value={form.existingMonthlyDebt} onChange={(event) => updateField("existingMonthlyDebt", event.target.value)} className={fieldClassName()} />
-              </label>
-              <label className="block text-sm font-medium">
-                Current savings
-                <span className="mt-1 block font-normal text-ink/60">Cash you could use upfront in AED</span>
-                <input type="number" min="0" inputMode="decimal" placeholder="e.g. 150,000" value={form.currentSavings} onChange={(event) => updateField("currentSavings", event.target.value)} className={fieldClassName()} />
-              </label>
-              <label className="block text-sm font-medium">
-                Share of income you can save
-                <span className="mt-1 block font-normal text-ink/60">A percentage of your monthly income</span>
-                <div className="relative">
-                  <input type="number" min="0" max="100" inputMode="decimal" placeholder="30" value={form.savingsCapacity} onChange={(event) => updateField("savingsCapacity", event.target.value)} className={`${fieldClassName()} pr-10`} />
-                  <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 font-mono text-ink/60">%</span>
-                </div>
-                <p className="mt-2 text-sm text-ink/60">
-                  That is <span className="font-mono text-ink">AED {Math.round(savingsAmount).toLocaleString("en-US")}</span> each month.
-                </p>
-              </label>
-            </div>
-            <fieldset>
-              <legend className="text-sm font-medium">Documents you have ready</legend>
-              <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                {([
-                  ["emiratesIdOrVisa", "My Emirates ID or valid visa"],
-                  ["salaryCertificateOrTradeLicense", "My salary certificate or trade licence"],
-                  ["bankStatements", "My recent bank statements"],
-                  ["proofOfFundsSource", "Proof of where my funds came from"],
-                ] as const).map(([key, label]) => (
-                  <label key={key} className="flex items-start gap-3 rounded-card border border-stone p-4 text-sm">
-                    <input
-                      type="checkbox"
-                      checked={form.documentsReady[key]}
-                      onChange={(event) => setForm((current) => ({
-                        ...current,
-                        documentsReady: { ...current.documentsReady, [key]: event.target.checked },
-                      }))}
-                      className="mt-0.5 h-4 w-4 accent-brass"
-                    />
-                    {label}
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-          </div>
-        )}
-
-        {step === 3 && (
-          <div className="space-y-6">
-            <label className="block text-sm font-medium">
-              Target property price
-              <span className="mt-1 block font-normal text-ink/60">The home price you are considering in AED</span>
-              <input type="number" min="0" inputMode="decimal" placeholder="e.g. 1,500,000" value={form.targetPropertyPrice} onChange={(event) => updateField("targetPropertyPrice", event.target.value)} className={fieldClassName()} />
-            </label>
-            <label className="block text-sm font-medium">
-              Desired timeline
-              <span className="mt-1 block font-normal text-ink/60">How many months until you would like to be ready</span>
-              <select value={form.desiredTimelineMonths} onChange={(event) => updateField("desiredTimelineMonths", event.target.value)} className={fieldClassName().replace("text-right", "text-left")}>
-                {Array.from({ length: 31 }, (_, index) => index + 6).map((months) => (
-                  <option key={months} value={months}>{months} months</option>
-                ))}
-              </select>
-            </label>
-            <label className="block text-sm font-medium">
-              Preferred location
-              <input type="text" placeholder="e.g. Dubai Hills" value={form.preferredLocation} onChange={(event) => updateField("preferredLocation", event.target.value)} className={`${fieldClassName()} text-left font-sans`} />
-            </label>
-            <label className="block text-sm font-medium">
-              Preferred property type
-              <select value={form.preferredPropertyType} onChange={(event) => updateField("preferredPropertyType", event.target.value as UserProfile["preferredPropertyType"])} className={fieldClassName().replace("text-right", "text-left")}>
-                <option>Studio</option>
-                <option>1 Bedroom Apartment</option>
-                <option>2 bedroom Apartment</option>
-              </select>
-            </label>
-          </div>
-        )}
-
-        {error && <p className="mt-6 text-sm text-rust" role="alert">{error}</p>}
-        <div className="mt-8 flex justify-between gap-3">
-          {step > 1 ? (
-            <button type="button" onClick={() => { setStep((current) => current - 1); setError(""); }} className="rounded-card border border-ink/20 px-5 py-3 font-medium text-ink transition hover:border-brass hover:text-brass">
-              Back
-            </button>
-          ) : <span />}
-          {step < 3 ? (
-            <button type="button" onClick={nextStep} className="rounded-card bg-brass px-6 py-3 font-medium text-white shadow-sm transition hover:bg-brass/90">
-              Continue
-            </button>
-          ) : (
-            <button type="button" onClick={submitAssessment} className="rounded-card bg-brass px-6 py-3 font-medium text-white shadow-sm transition hover:bg-brass/90">
-              See my readiness
-            </button>
-          )}
+    <PlatformShell active="Assessment">
+      <PageFrame className="max-w-3xl">
+        <Link
+          href="/"
+          className="text-sm text-ink/60 transition hover:text-brass"
+        >
+          ← Home
+        </Link>
+        <div
+          className="mt-12 flex items-center gap-2"
+          aria-label={`Step ${step} of 3`}
+        >
+          {[1, 2, 3].map((dot) => (
+            <span
+              key={dot}
+              className={`h-2.5 w-2.5 rounded-full ${
+                dot <= step ? "bg-brass" : "bg-stone"
+              }`}
+            />
+          ))}
         </div>
-      </section>
-    </main>
+        <div className="mt-8">
+          <p className="text-sm font-medium text-brass">
+            A few details about you
+          </p>
+          <h1 className="mt-3 font-display text-4xl text-ink sm:text-5xl">
+            {step === 1 && "About you"}
+            {step === 2 && "Where you are now"}
+            {step === 3 && "Your goal"}
+          </h1>
+          <p className="mt-4 text-ink/65">
+            {step === 1 &&
+              "Start with the basics so we can understand your position."}
+            {step === 2 &&
+              "Tell us what you have today and what you can set aside."}
+            {step === 3 && "Choose the home and timeline you have in mind."}
+          </p>
+        </div>
+
+        <section className="mt-8 rounded-card border border-stone bg-white p-6 shadow-sm sm:p-8">
+          {step === 1 && (
+            <div className="space-y-6">
+              <label className="block text-sm font-medium">
+                Monthly income
+                <span className="mt-1 block font-normal text-ink/60">
+                  Your gross income in AED
+                </span>
+                <input
+                  type="number"
+                  min="0"
+                  inputMode="decimal"
+                  placeholder="e.g. 30,000"
+                  value={form.monthlyIncome}
+                  onChange={(event) =>
+                    updateField("monthlyIncome", event.target.value)
+                  }
+                  className={fieldClassName()}
+                />
+              </label>
+              <div className="grid gap-6 sm:grid-cols-2">
+                <label className="block text-sm font-medium">
+                  Residency
+                  <select
+                    value={form.residency}
+                    onChange={(event) =>
+                      updateField("residency", event.target.value as Residency)
+                    }
+                    className={fieldClassName().replace(
+                      "text-right",
+                      "text-left",
+                    )}
+                  >
+                    <option>UAE Resident</option>
+                    <option>UAE National</option>
+                    <option>Non-Resident</option>
+                  </select>
+                </label>
+                <label className="block text-sm font-medium">
+                  Employment status
+                  <select
+                    value={form.employmentStatus}
+                    onChange={(event) =>
+                      updateField(
+                        "employmentStatus",
+                        event.target.value as Employment,
+                      )
+                    }
+                    className={fieldClassName().replace(
+                      "text-right",
+                      "text-left",
+                    )}
+                  >
+                    <option>Salaried</option>
+                    <option>Self-Employed</option>
+                  </select>
+                </label>
+              </div>
+              <fieldset>
+                <legend className="text-sm font-medium">
+                  UAE credit history
+                </legend>
+                <div className="mt-3 space-y-3">
+                  {creditOptions.map((option) => (
+                    <label
+                      key={option.value}
+                      className="flex cursor-pointer gap-3 rounded-card border border-stone p-4 transition has-[:checked]:border-brass has-[:checked]:bg-paper"
+                    >
+                      <input
+                        type="radio"
+                        name="creditHistory"
+                        value={option.value}
+                        checked={form.creditHistory === option.value}
+                        onChange={() =>
+                          updateField("creditHistory", option.value)
+                        }
+                        className="mt-1 accent-brass"
+                      />
+                      <span>
+                        <span className="block text-sm font-medium">
+                          {option.label}
+                        </span>
+                        <span className="mt-1 block text-sm text-ink/60">
+                          {option.detail}
+                        </span>
+                      </span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+            </div>
+          )}
+
+          {step === 2 && (
+            <div className="space-y-6">
+              <div className="grid gap-6 sm:grid-cols-2">
+                <label className="block text-sm font-medium">
+                  Monthly rent
+                  <span className="mt-1 block font-normal text-ink/60">
+                    What you pay today in AED
+                  </span>
+                  <input
+                    type="number"
+                    min="0"
+                    inputMode="decimal"
+                    placeholder="e.g. 8,000"
+                    value={form.monthlyRent}
+                    onChange={(event) =>
+                      updateField("monthlyRent", event.target.value)
+                    }
+                    className={fieldClassName()}
+                  />
+                </label>
+                <label className="block text-sm font-medium">
+                  Existing monthly debt payments
+                  <span className="mt-1 block font-normal text-ink/60">
+                    All current payments in AED
+                  </span>
+                  <input
+                    type="number"
+                    min="0"
+                    inputMode="decimal"
+                    placeholder="e.g. 2,000"
+                    value={form.existingMonthlyDebt}
+                    onChange={(event) =>
+                      updateField("existingMonthlyDebt", event.target.value)
+                    }
+                    className={fieldClassName()}
+                  />
+                </label>
+                <label className="block text-sm font-medium">
+                  Current savings
+                  <span className="mt-1 block font-normal text-ink/60">
+                    Cash you could use upfront in AED
+                  </span>
+                  <input
+                    type="number"
+                    min="0"
+                    inputMode="decimal"
+                    placeholder="e.g. 150,000"
+                    value={form.currentSavings}
+                    onChange={(event) =>
+                      updateField("currentSavings", event.target.value)
+                    }
+                    className={fieldClassName()}
+                  />
+                </label>
+                <label className="block text-sm font-medium">
+                  Share of income you can save
+                  <span className="mt-1 block font-normal text-ink/60">
+                    A percentage of your monthly income
+                  </span>
+                  <div className="relative">
+                    <input
+                      type="number"
+                      min="0"
+                      max="100"
+                      inputMode="decimal"
+                      placeholder="30"
+                      value={form.savingsCapacity}
+                      onChange={(event) =>
+                        updateField("savingsCapacity", event.target.value)
+                      }
+                      className={`${fieldClassName()} pr-10`}
+                    />
+                    <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 font-mono text-ink/60">
+                      %
+                    </span>
+                  </div>
+                  <p className="mt-2 text-sm text-ink/60">
+                    That is{" "}
+                    <span className="font-mono text-ink">
+                      AED {Math.round(savingsAmount).toLocaleString("en-US")}
+                    </span>{" "}
+                    each month.
+                  </p>
+                </label>
+              </div>
+              <fieldset>
+                <legend className="text-sm font-medium">
+                  Documents you have ready
+                </legend>
+                <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                  {(
+                    [
+                      ["emiratesIdOrVisa", "My Emirates ID or valid visa"],
+                      [
+                        "salaryCertificateOrTradeLicense",
+                        "My salary certificate or trade licence",
+                      ],
+                      ["bankStatements", "My recent bank statements"],
+                      [
+                        "proofOfFundsSource",
+                        "Proof of where my funds came from",
+                      ],
+                    ] as const
+                  ).map(([key, label]) => (
+                    <label
+                      key={key}
+                      className="flex items-start gap-3 rounded-card border border-stone p-4 text-sm"
+                    >
+                      <input
+                        type="checkbox"
+                        checked={form.documentsReady[key]}
+                        onChange={(event) =>
+                          setForm((current) => ({
+                            ...current,
+                            documentsReady: {
+                              ...current.documentsReady,
+                              [key]: event.target.checked,
+                            },
+                          }))
+                        }
+                        className="mt-0.5 h-4 w-4 accent-brass"
+                      />
+                      {label}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+            </div>
+          )}
+
+          {step === 3 && (
+            <div className="space-y-6">
+              <label className="block text-sm font-medium">
+                Target property price
+                <span className="mt-1 block font-normal text-ink/60">
+                  The home price you are considering in AED
+                </span>
+                <input
+                  type="number"
+                  min="0"
+                  inputMode="decimal"
+                  placeholder="e.g. 1,500,000"
+                  value={form.targetPropertyPrice}
+                  onChange={(event) =>
+                    updateField("targetPropertyPrice", event.target.value)
+                  }
+                  className={fieldClassName()}
+                />
+              </label>
+              <label className="block text-sm font-medium">
+                Desired timeline
+                <span className="mt-1 block font-normal text-ink/60">
+                  How many months until you would like to be ready
+                </span>
+                <select
+                  value={form.desiredTimelineMonths}
+                  onChange={(event) =>
+                    updateField("desiredTimelineMonths", event.target.value)
+                  }
+                  className={fieldClassName().replace(
+                    "text-right",
+                    "text-left",
+                  )}
+                >
+                  {Array.from({ length: 31 }, (_, index) => index + 6).map(
+                    (months) => (
+                      <option key={months} value={months}>
+                        {months} months
+                      </option>
+                    ),
+                  )}
+                </select>
+              </label>
+              <label className="block text-sm font-medium">
+                Preferred location
+                <input
+                  type="text"
+                  placeholder="e.g. Dubai Hills"
+                  value={form.preferredLocation}
+                  onChange={(event) =>
+                    updateField("preferredLocation", event.target.value)
+                  }
+                  className={`${fieldClassName()} text-left font-sans`}
+                />
+              </label>
+              <label className="block text-sm font-medium">
+                Preferred property type
+                <select
+                  value={form.preferredPropertyType}
+                  onChange={(event) =>
+                    updateField(
+                      "preferredPropertyType",
+                      event.target
+                        .value as UserProfile["preferredPropertyType"],
+                    )
+                  }
+                  className={fieldClassName().replace(
+                    "text-right",
+                    "text-left",
+                  )}
+                >
+                  <option>Studio</option>
+                  <option>1 Bedroom Apartment</option>
+                  <option>2 bedroom Apartment</option>
+                </select>
+              </label>
+            </div>
+          )}
+
+          {error && (
+            <p className="mt-6 text-sm text-rust" role="alert">
+              {error}
+            </p>
+          )}
+          <div className="mt-8 flex justify-between gap-3">
+            {step > 1 ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setStep((current) => current - 1);
+                  setError("");
+                }}
+                className="rounded-card border border-ink/20 px-5 py-3 font-medium text-ink transition hover:border-brass hover:text-brass"
+              >
+                Back
+              </button>
+            ) : (
+              <span />
+            )}
+            {step < 3 ? (
+              <button
+                type="button"
+                onClick={nextStep}
+                className="rounded-card bg-brass px-6 py-3 font-medium text-white shadow-sm transition hover:bg-brass/90"
+              >
+                Continue
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={submitAssessment}
+                className="rounded-card bg-brass px-6 py-3 font-medium text-white shadow-sm transition hover:bg-brass/90"
+              >
+                See my readiness
+              </button>
+            )}
+          </div>
+        </section>
+        <div className="mt-8 flex items-center justify-between gap-4 border-t border-stone pt-6">
+          <p className="text-sm text-ink/55">Next: see your readiness score</p>
+          <NextLink href="/results">Next</NextLink>
+        </div>
+      </PageFrame>
+    </PlatformShell>
   );
 }
