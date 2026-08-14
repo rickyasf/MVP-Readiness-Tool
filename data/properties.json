@@ -1,0 +1,20 @@
+[
+  {"id":"prop-001","name":"Parkside Residences","area":"Dubai Hills Estate","type":"1 Bedroom Apartment","price":1530000,"bedrooms":1},
+  {"id":"prop-002","name":"Maple at Dubai Hills","area":"Dubai Hills Estate","type":"1 Bedroom Apartment","price":1800000,"bedrooms":1},
+  {"id":"prop-003","name":"Golf Grove Apartments","area":"Dubai Hills Estate","type":"1 Bedroom Apartment","price":2050000,"bedrooms":1},
+  {"id":"prop-004","name":"Marina Gate Studio","area":"Dubai Marina","type":"Studio","price":780000,"bedrooms":0},
+  {"id":"prop-005","name":"JVC Garden Studio","area":"Jumeirah Village Circle","type":"Studio","price":595000,"bedrooms":0},
+  {"id":"prop-006","name":"Circle Mall Studio","area":"Jumeirah Village Circle","type":"Studio","price":680000,"bedrooms":0},
+  {"id":"prop-007","name":"Belgravia Heights","area":"Jumeirah Village Circle","type":"Studio","price":800000,"bedrooms":0},
+  {"id":"prop-008","name":"Business Bay Loft","area":"Business Bay","type":"1 Bedroom Apartment","price":1250000,"bedrooms":1},
+  {"id":"prop-009","name":"Canal View Residences","area":"Business Bay","type":"1 Bedroom Apartment","price":1450000,"bedrooms":1},
+  {"id":"prop-010","name":"Downtown Boulevard Home","area":"Downtown Dubai","type":"2 bedroom Apartment","price":2400000,"bedrooms":2},
+  {"id":"prop-011","name":"Arabian Ranches Courtyard","area":"Arabian Ranches","type":"2 bedroom Apartment","price":2800000,"bedrooms":2},
+  {"id":"prop-012","name":"Mudon Views","area":"Mudon","type":"2 bedroom Apartment","price":1650000,"bedrooms":2},
+  {"id":"prop-013","name":"Town Square Park","area":"Town Square","type":"1 Bedroom Apartment","price":980000,"bedrooms":1},
+  {"id":"prop-014","name":"South Bay Residences","area":"Dubai South","type":"1 Bedroom Apartment","price":750000,"bedrooms":1},
+  {"id":"prop-015","name":"Reem Island Waterfront","area":"Al Reem Island","type":"1 Bedroom Apartment","price":1100000,"bedrooms":1},
+  {"id":"prop-016","name":"Yas Bay Apartment","area":"Yas Island","type":"1 Bedroom Apartment","price":1950000,"bedrooms":1},
+  {"id":"prop-017","name":"Yas Acres Residence","area":"Yas Island","type":"2 bedroom Apartment","price":2200000,"bedrooms":2},
+  {"id":"prop-018","name":"Marina Crown Residence","area":"Dubai Marina","type":"2 bedroom Apartment","price":4000000,"bedrooms":2}
+]
