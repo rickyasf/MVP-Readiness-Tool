@@ -23,13 +23,13 @@ type FormState = {
 };
 
 const initialForm: FormState = {
-  monthlyIncome: "30000",
+  monthlyIncome: "",
   residency: "UAE Resident",
   employmentStatus: "Salaried",
   creditHistory: "Established",
-  monthlyRent: "6500",
-  existingMonthlyDebt: "1000",
-  currentSavings: "250000",
+  monthlyRent: "",
+  existingMonthlyDebt: "",
+  currentSavings: "",
   savingsCapacity: "30",
   documentsReady: {
     emiratesIdOrVisa: true,
@@ -37,9 +37,9 @@ const initialForm: FormState = {
     bankStatements: true,
     proofOfFundsSource: true,
   },
-  targetPropertyPrice: "700000",
+  targetPropertyPrice: "",
   desiredTimelineMonths: "6",
-  preferredLocation: "Jumeirah Village Circle",
+  preferredLocation: "",
   preferredPropertyType: "Studio",
 };
 
@@ -66,6 +66,11 @@ function parseAmount(value: string) {
   return Number.isFinite(parsed) && parsed >= 0 ? parsed : 0;
 }
 
+function hasAmount(value: string) {
+  const parsed = Number(value.replace(/,/g, ""));
+  return value.trim() !== "" && Number.isFinite(parsed) && parsed >= 0;
+}
+
 function fieldClassName() {
   return "mt-2 w-full rounded-card border border-stone bg-paper px-4 py-3 text-right font-mono text-ink outline-none transition focus:border-brass";
 }
@@ -86,18 +91,26 @@ export default function AssessPage() {
   }
 
   function validateCurrentStep() {
-    if (step === 1 && parseAmount(form.monthlyIncome) <= 0) {
+    if (step === 1 && (!hasAmount(form.monthlyIncome) || parseAmount(form.monthlyIncome) <= 0)) {
       setError("Add your monthly income to continue.");
       return false;
     }
-    if (step === 2 && parseAmount(form.monthlyRent) < 0) {
-      setError("Add your monthly rent to continue.");
+    if (
+      step === 2 &&
+      (!hasAmount(form.monthlyRent) ||
+        !hasAmount(form.existingMonthlyDebt) ||
+        !hasAmount(form.currentSavings) ||
+        !hasAmount(form.savingsCapacity))
+    ) {
+      setError("Complete your rent, debt, savings and savings capacity to continue.");
       return false;
     }
     if (
       step === 3 &&
-      (parseAmount(form.targetPropertyPrice) <= 0 ||
-        !form.preferredLocation.trim())
+      (!hasAmount(form.targetPropertyPrice) ||
+        parseAmount(form.targetPropertyPrice) <= 0 ||
+        !form.preferredLocation.trim() ||
+        !hasAmount(form.desiredTimelineMonths))
     ) {
       setError("Add a target price and preferred location to continue.");
       return false;
@@ -173,6 +186,7 @@ export default function AssessPage() {
                 type="number"
                 min="0"
                 inputMode="decimal"
+                placeholder="e.g. 30,000"
                 value={form.monthlyIncome}
                 onChange={(event) => updateField("monthlyIncome", event.target.value)}
                 className={fieldClassName()}
@@ -236,23 +250,23 @@ export default function AssessPage() {
               <label className="block text-sm font-medium">
                 Monthly rent
                 <span className="mt-1 block font-normal text-ink/60">What you pay today in AED</span>
-                <input type="number" min="0" inputMode="decimal" value={form.monthlyRent} onChange={(event) => updateField("monthlyRent", event.target.value)} className={fieldClassName()} />
+                <input type="number" min="0" inputMode="decimal" placeholder="e.g. 8,000" value={form.monthlyRent} onChange={(event) => updateField("monthlyRent", event.target.value)} className={fieldClassName()} />
               </label>
               <label className="block text-sm font-medium">
                 Existing monthly debt payments
                 <span className="mt-1 block font-normal text-ink/60">All current payments in AED</span>
-                <input type="number" min="0" inputMode="decimal" value={form.existingMonthlyDebt} onChange={(event) => updateField("existingMonthlyDebt", event.target.value)} className={fieldClassName()} />
+                <input type="number" min="0" inputMode="decimal" placeholder="e.g. 2,000" value={form.existingMonthlyDebt} onChange={(event) => updateField("existingMonthlyDebt", event.target.value)} className={fieldClassName()} />
               </label>
               <label className="block text-sm font-medium">
                 Current savings
                 <span className="mt-1 block font-normal text-ink/60">Cash you could use upfront in AED</span>
-                <input type="number" min="0" inputMode="decimal" value={form.currentSavings} onChange={(event) => updateField("currentSavings", event.target.value)} className={fieldClassName()} />
+                <input type="number" min="0" inputMode="decimal" placeholder="e.g. 150,000" value={form.currentSavings} onChange={(event) => updateField("currentSavings", event.target.value)} className={fieldClassName()} />
               </label>
               <label className="block text-sm font-medium">
                 Share of income you can save
                 <span className="mt-1 block font-normal text-ink/60">A percentage of your monthly income</span>
                 <div className="relative">
-                  <input type="number" min="0" max="100" inputMode="decimal" value={form.savingsCapacity} onChange={(event) => updateField("savingsCapacity", event.target.value)} className={`${fieldClassName()} pr-10`} />
+                  <input type="number" min="0" max="100" inputMode="decimal" placeholder="30" value={form.savingsCapacity} onChange={(event) => updateField("savingsCapacity", event.target.value)} className={`${fieldClassName()} pr-10`} />
                   <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 font-mono text-ink/60">%</span>
                 </div>
                 <p className="mt-2 text-sm text-ink/60">
@@ -292,7 +306,7 @@ export default function AssessPage() {
             <label className="block text-sm font-medium">
               Target property price
               <span className="mt-1 block font-normal text-ink/60">The home price you are considering in AED</span>
-              <input type="number" min="0" inputMode="decimal" value={form.targetPropertyPrice} onChange={(event) => updateField("targetPropertyPrice", event.target.value)} className={fieldClassName()} />
+              <input type="number" min="0" inputMode="decimal" placeholder="e.g. 1,500,000" value={form.targetPropertyPrice} onChange={(event) => updateField("targetPropertyPrice", event.target.value)} className={fieldClassName()} />
             </label>
             <label className="block text-sm font-medium">
               Desired timeline
@@ -305,7 +319,7 @@ export default function AssessPage() {
             </label>
             <label className="block text-sm font-medium">
               Preferred location
-              <input type="text" value={form.preferredLocation} onChange={(event) => updateField("preferredLocation", event.target.value)} className={`${fieldClassName()} text-left font-sans`} />
+              <input type="text" placeholder="e.g. Dubai Hills" value={form.preferredLocation} onChange={(event) => updateField("preferredLocation", event.target.value)} className={`${fieldClassName()} text-left font-sans`} />
             </label>
             <label className="block text-sm font-medium">
               Preferred property type

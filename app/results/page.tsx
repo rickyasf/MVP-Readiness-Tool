@@ -8,10 +8,10 @@ import { calculateReadiness } from "@/lib/calculateReadiness";
 import { useProfile } from "@/lib/profile-context";
 import type { DimensionResult, Property } from "@/lib/types";
 
-const statusStyles: Record<DimensionResult["status"], { dot: string; text: string }> = {
-  Green: { dot: "bg-sage", text: "text-sage" },
-  Amber: { dot: "bg-amber", text: "text-amber" },
-  Red: { dot: "bg-rust", text: "text-rust" },
+const statusStyles: Record<DimensionResult["status"], { dot: string }> = {
+  Green: { dot: "bg-sage" },
+  Amber: { dot: "bg-amber" },
+  Red: { dot: "bg-rust" },
 };
 
 function formatAED(value: number) {
@@ -65,25 +65,31 @@ function bandHeadline(band: ReturnType<typeof calculateReadiness>["band"]) {
 function nextStepCopy(band: ReturnType<typeof calculateReadiness>["band"]) {
   if (band === "Ready Now") {
     return {
-      title: "Get pre-approved today",
+      title: "Your numbers are in a strong position.",
       detail: "Your numbers look ready for a conversation with a bank.",
       action: "Get pre-approved today",
-      className: "bg-brass text-white",
+      className: "border border-brass bg-brass text-white",
+      detailClassName: "text-white/80",
+      buttonClassName: "bg-white text-ink hover:bg-paper",
     };
   }
   if (band === "Almost There") {
     return {
-      title: "Schedule a call with a specialist",
+      title: "A little more planning will put you within reach.",
       detail: "A specialist can help you close the remaining gap with a plan that fits your situation.",
       action: "Schedule a call with a specialist",
       className: "border border-brass bg-white text-ink",
+      detailClassName: "text-ink/70",
+      buttonClassName: "border border-brass text-ink hover:bg-paper",
     };
   }
   return {
-    title: "Start a savings plan",
+    title: "The next step is building your upfront cash.",
     detail: "A steady monthly plan can help you build the cash you need.",
     action: "Start a savings plan",
     className: "border border-brass bg-white text-ink",
+    detailClassName: "text-ink/70",
+    buttonClassName: "border border-brass text-ink hover:bg-paper",
   };
 }
 
@@ -126,10 +132,10 @@ export default function ResultsPage() {
             <p className="pb-1 text-right font-display text-xl text-ink/80">{result.band}</p>
           </div>
           <div className="mt-8">
-            <div className="relative flex h-5 gap-1 overflow-visible">
-              <div className="flex-1 rounded-l-full bg-rust" />
-              <div className="flex-[35] bg-amber" />
-              <div className="flex-[26] rounded-r-full bg-sage" />
+            <div className="relative flex h-5 overflow-visible rounded-full">
+              <div className="h-full w-[40%] rounded-l-full border-r-2 border-paper bg-rust" />
+              <div className="h-full w-[35%] border-r-2 border-paper bg-amber" />
+              <div className="h-full w-[25%] rounded-r-full bg-sage" />
               <div
                 className="absolute -top-1 h-7 w-1.5 -translate-x-1/2 rounded-full bg-ink shadow-sm"
                 style={{ left: `${Math.min(100, Math.max(0, result.score))}%` }}
@@ -155,12 +161,15 @@ export default function ResultsPage() {
               const style = statusStyles[dimension.status];
               return (
                 <div key={dimension.label} className="flex gap-3 py-4">
-                  <span className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${style.dot}`} />
-                  <div>
-                    <p className="text-sm font-medium">
-                      {dimension.label}
-                      <span className={`ml-2 text-xs ${style.text}`}>{dimension.status}</span>
-                    </p>
+                    <span
+                      className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${style.dot}`}
+                      role="img"
+                      aria-label={`${dimension.label}: ${dimension.status}`}
+                    />
+                    <div>
+                      <p className="text-sm font-medium">
+                        {dimension.label}
+                      </p>
                     <p className="mt-1 text-sm leading-6 text-ink/65">{renderDimensionNote(dimension.note)}</p>
                   </div>
                 </div>
@@ -199,10 +208,8 @@ export default function ResultsPage() {
               {result.estimatedReadinessMonths === 0
                 ? "You're already there."
                 : !Number.isFinite(result.estimatedReadinessMonths)
-                  ? "At your current savings rate, there is no set timeline yet."
-                  : <>
-                    <span className="font-mono">{result.estimatedReadinessMonths.toFixed(1)} months</span> at your current savings rate.
-                  </>}
+                  ? "At your current savings capacity, there is no set timeline yet."
+                  : "This estimate uses your current monthly savings capacity."}
             </p>
           </div>
         </div>
@@ -225,7 +232,11 @@ export default function ResultsPage() {
                 <p className="font-mono text-lg text-ink">{formatAED(property.price)}</p>
               </div>
               <div className="mt-4 flex gap-4 text-sm text-ink/60">
-                <span><span className="font-mono text-ink">{property.bedrooms}</span> {property.bedrooms === 1 ? "bedroom" : "bedrooms"}</span>
+                {property.type !== "Studio" && (
+                  <span>
+                    <span className="font-mono text-ink">{property.bedrooms}</span> {property.bedrooms === 1 ? "bedroom" : "bedrooms"}
+                  </span>
+                )}
                 <span>{property.type}</span>
               </div>
             </article>
@@ -237,8 +248,14 @@ export default function ResultsPage() {
         <p className="text-sm font-medium text-brass">Your next step</p>
         <div className={`mt-5 rounded-card p-6 shadow-sm sm:p-8 ${nextStep.className}`}>
           <h2 className="font-display text-3xl">{nextStep.title}</h2>
-          <p className="mt-3 max-w-xl leading-7 text-current/75">{nextStep.detail}</p>
-          <button type="button" className="mt-7 rounded-card border border-current/20 px-5 py-3 font-medium transition hover:bg-white/20">
+          <p className={`mt-3 max-w-xl leading-7 ${nextStep.detailClassName}`}>
+            {result.band === "Just Getting Started" ? (
+              <>
+                Saving <span className="font-mono">{formatAED(result.recommendedMonthlySavings)}</span> each month will move you closer. You can take this one step at a time.
+              </>
+            ) : nextStep.detail}
+          </p>
+          <button type="button" className={`mt-7 rounded-card px-5 py-3 font-medium transition ${nextStep.buttonClassName}`}>
             {nextStep.action}
           </button>
         </div>
