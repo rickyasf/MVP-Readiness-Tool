@@ -57,11 +57,32 @@ export function RentVsBuyChart({
               width={38}
             />
             <Tooltip
-              formatter={(value, name) => [
-                formatAED(Number(value ?? 0)),
-                name === "renter" ? "Renting" : "Owning",
-              ]}
-              labelFormatter={(value) => `Month ${value}`}
+              content={({ active, payload, label }) => {
+                if (!active || !payload?.length) return null;
+
+                const visiblePayload = payload.filter(
+                  (entry) => entry.dataKey !== "crossover",
+                );
+
+                return (
+                  <div className="rounded-card border border-stone bg-paper px-3 py-2 text-sm shadow-sm">
+                    <p className="mb-1 text-ink/60">Month {label}</p>
+                    {visiblePayload.map((entry) => (
+                      <div
+                        key={String(entry.dataKey)}
+                        className="flex items-center justify-between gap-5"
+                      >
+                        <span className="text-ink/70">
+                          {entry.dataKey === "renter" ? "Renting" : "Owning"}
+                        </span>
+                        <span className="font-mono text-ink">
+                          {formatAED(Number(entry.value ?? 0))}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                );
+              }}
             />
             <Line
               type="monotone"

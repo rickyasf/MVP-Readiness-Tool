@@ -66,7 +66,7 @@ export function SkylineArtwork() {
         return (
           <g key={building.x}>
             <path
-              d={`M${building.x} 222V${top}h${building.width}v222z`}
+              d={`M${building.x} 222V${top}h${building.width}V222z`}
               fill={index % 3 === 0 ? "#3F6B57" : "#16202B"}
               opacity={index % 3 === 0 ? 0.9 : 1}
             />
@@ -136,7 +136,7 @@ export function PropertyArtwork({
     >
       <rect width="320" height="145" fill="#FAF8F4" />
       <path d="M0 118h320v27H0z" fill="#E8E3D9" />
-      <path d={`M${mainX} 118V${mainTop}h${mainWidth}v118z`} fill="#16202B" />
+      <path d={`M${mainX} 118V${mainTop}h${mainWidth}V118z`} fill="#16202B" />
       <path
         d={`M${mainX + 7} ${mainTop + 10}h${mainWidth - 14}`}
         stroke="#AD8A4E"
@@ -184,7 +184,7 @@ export function PropertyArtwork({
         fill="#AD8A4E"
       />
       <path
-        d={`M${mainX - sideWidth + 8} 118V${sideTop}h${sideWidth}v118z`}
+        d={`M${mainX - sideWidth + 8} 118V${sideTop}h${sideWidth}V118z`}
         fill="#3F6B57"
         opacity=".9"
       />

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { NextLink, PageFrame, PlatformShell } from "@/components/platform";
+import { PageFrame, PlatformShell } from "@/components/platform";
 import { useProfile } from "@/lib/profile-context";
 import type {
   CreditHistory,
@@ -87,7 +87,7 @@ function fieldClassName() {
 
 export default function AssessPage() {
   const router = useRouter();
-  const { setProfile } = useProfile();
+  const { profile, setProfile } = useProfile();
   const [step, setStep] = useState(1);
   const [form, setForm] = useState<FormState>(initialForm);
   const [error, setError] = useState("");
@@ -547,10 +547,16 @@ export default function AssessPage() {
             )}
           </div>
         </section>
-        <div className="mt-8 flex items-center justify-between gap-4 border-t border-stone pt-6">
-          <p className="text-sm text-ink/55">Next: see your readiness score</p>
-          <NextLink href="/results">Next</NextLink>
-        </div>
+        {profile && (
+          <div className="mt-8 border-t border-stone pt-6">
+            <Link
+              href="/results"
+              className="text-sm font-medium text-brass transition hover:text-ink"
+            >
+              Return to your saved results
+            </Link>
+          </div>
+        )}
       </PageFrame>
     </PlatformShell>
   );
