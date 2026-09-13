@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { PageFrame, PlatformShell } from "@/components/platform";
 import { useProfile } from "@/lib/profile-context";
 import type {
@@ -85,12 +85,39 @@ function fieldClassName() {
   return "mt-2 w-full rounded-card border border-stone bg-paper px-4 py-3 text-right font-mono text-ink outline-none transition focus:border-brass";
 }
 
+function formFromProfile(profile: UserProfile): FormState {
+  return {
+    monthlyIncome: String(profile.monthlyIncome),
+    residency: profile.residency,
+    employmentStatus: profile.employmentStatus,
+    creditHistory: profile.creditHistory,
+    monthlyRent: String(profile.monthlyRent),
+    existingMonthlyDebt: String(profile.existingMonthlyDebt),
+    currentSavings: String(profile.currentSavings),
+    savingsCapacity: String(Math.round(profile.savingsCapacity * 100)),
+    documentsReady: profile.documentsReady,
+    targetPropertyPrice: String(profile.targetPropertyPrice),
+    desiredTimelineMonths: String(profile.desiredTimelineMonths),
+    preferredLocation: profile.preferredLocation,
+    preferredPropertyType: profile.preferredPropertyType,
+  };
+}
+
 export default function AssessPage() {
   const router = useRouter();
-  const { profile, setProfile } = useProfile();
+  const { hydrated, profile, setProfile } = useProfile();
   const [step, setStep] = useState(1);
   const [form, setForm] = useState<FormState>(initialForm);
   const [error, setError] = useState("");
+  const hasEditedForm = useRef(false);
+  const hasSeededProfile = useRef(false);
+
+  useEffect(() => {
+    if (!hydrated || !profile || hasEditedForm.current || hasSeededProfile.current)
+      return;
+    setForm(formFromProfile(profile));
+    hasSeededProfile.current = true;
+  }, [hydrated, profile]);
 
   const savingsPercentage = parseAmount(form.savingsCapacity);
   const savingsAmount =
@@ -100,6 +127,7 @@ export default function AssessPage() {
     field: K,
     value: FormState[K],
   ) {
+    hasEditedForm.current = true;
     setForm((current) => ({ ...current, [field]: value }));
     setError("");
   }
@@ -410,15 +438,16 @@ export default function AssessPage() {
                       <input
                         type="checkbox"
                         checked={form.documentsReady[key]}
-                        onChange={(event) =>
+                        onChange={(event) => {
+                          hasEditedForm.current = true;
                           setForm((current) => ({
                             ...current,
                             documentsReady: {
                               ...current.documentsReady,
                               [key]: event.target.checked,
                             },
-                          }))
-                        }
+                          }));
+                        }}
                         className="mt-0.5 h-4 w-4 accent-brass"
                       />
                       {label}

@@ -30,6 +30,21 @@ export default function FinancialsPage() {
     setSavingsPercent(Math.round(profile.savingsCapacity * 100));
     setInitialized(true);
   }, [hydrated, initialized, profile]);
+
+  useEffect(() => {
+    if (window.location.hash !== "#specialist") return;
+    setShowSpecialistSummary(true);
+  }, []);
+
+  useEffect(() => {
+    if (!showSpecialistSummary || window.location.hash !== "#specialist") return;
+    requestAnimationFrame(() => {
+      document.getElementById("specialist-summary")?.scrollIntoView({
+        block: "start",
+      });
+    });
+  }, [showSpecialistSummary]);
+
   const sandbox = useMemo(
     () =>
       profile
@@ -200,7 +215,10 @@ export default function FinancialsPage() {
                   Talk to a specialist
                 </button>
                 {showSpecialistSummary && (
-                  <div className="mt-6 rounded-card border border-stone bg-white p-6 sm:p-8">
+                  <div
+                    id="specialist-summary"
+                    className="mt-6 rounded-card border border-stone bg-white p-6 sm:p-8"
+                  >
                     <h3 className="font-display text-2xl">
                       Your summary for the call
                     </h3>
