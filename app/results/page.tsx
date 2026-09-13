@@ -296,7 +296,7 @@ export default function ResultsPage() {
                         ? "/financials"
                         : "/financials#specialist"
                     }
-                    className={`mt-7 rounded-card px-5 py-3 font-medium transition ${nextStep.buttonClassName}`}
+                    className={`mt-7 inline-flex rounded-card px-5 py-3 font-medium transition ${nextStep.buttonClassName}`}
                   >
                     {nextStep.action}
                   </Link>
