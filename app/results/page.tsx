@@ -290,12 +290,16 @@ export default function ResultsPage() {
                       nextStep.detail
                     )}
                   </p>
-                  <button
-                    type="button"
+                  <Link
+                    href={
+                      nextStep.action === "Start a savings plan"
+                        ? "/financials"
+                        : "/financials#specialist"
+                    }
                     className={`mt-7 rounded-card px-5 py-3 font-medium transition ${nextStep.buttonClassName}`}
                   >
                     {nextStep.action}
-                  </button>
+                  </Link>
                 </div>
               </section>
             )}
